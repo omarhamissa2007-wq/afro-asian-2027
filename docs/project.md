@@ -6,6 +6,20 @@ Afro-Asian 2027 is a travel booking platform that allows users to create an acco
 
 ## 2. Application Pages
 
+## home page
+- Brand Logo
+- Core Links
+- Quick Settings
+- User Actions
+- Clean Background & Headline
+- Flights Tab
+- Hotels Tab
+- Property photo, name, and city.
+- Star rating and verified guest review score (e.g., 4.8/5 Excellent).
+- Price per night clearly highlighted.
+
+
+
 ### 2.1 Login Page
 
 - Email

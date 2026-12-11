@@ -1,4 +1,4 @@
-create table users (
+create table users(
     id integer primary key autoincrement,
     first_name text not null,
     last_name text not null,
@@ -7,8 +7,11 @@ create table users (
     email text not null unique,
     password text not null,
     date_of_birth date not null,
-    created_at timestamp default current_timestamp,
-),
+    created_at timestamp default current_timestamp
+)
+
+
+
 create table  flight_booking(
     id integer primary key autoincrement,
     user_id integer not null,
@@ -19,10 +22,13 @@ create table  flight_booking(
     number_of_passengers integer not null,
     time_of_travel number not null,
     travel_class text not null,
-    created_at timestamp ,
-),
+    created_at timestamp default current_timestamp
+)
+
+
+
 create table hotal_booking(
-    id integer primery key autoincrement,
+    id integer primary key autoincrement,
     user_id integer not null,
     Check_in_Date date not null,
     Check_out_Date date not null,
@@ -30,8 +36,8 @@ create table hotal_booking(
     Number_of_Guests integer not null,
     Room_Type text not null,
     Special_Requests text,
-    created_at timestamp default current_timestamp,
-),
+    created_at timestamp default current_timestamp
+)
 
 create table payment(
     id integer primary key autoincrement,
@@ -45,7 +51,7 @@ create table payment(
     amount number not null,
     status text not null,
     payment_date timestamp not null,
-    created_at timestamp default current_timestamp,
+    created_at timestamp default current_timestamp
 )
 
 create table hotels(
@@ -55,5 +61,6 @@ create table hotels(
     address text not null,
     rating number not null,
     description text
-),
+    created_at timestamp default current_timestamp
+)
 

@@ -11,18 +11,24 @@ st.set_page_config(
     initial_sidebar_state="collapsed",
 )
 
-header = st.columns([1, 4, 1, 1], vertical_alignment="center")
-
+header = st.columns([1, 3.8, 1, 1], vertical_alignment="center")
 with header[0]:
     st.image("logo/logo.jpeg", width=100)
 with header[1]:
     st.title("AirHost")
     st.caption("FLIGHTS  •  HOTELS  •  YOUR NEXT ADVENTURE")
 with header[2]:
-    if st.button("Sign in", width="stretch"):
+    if st.session_state.get("user_id"):
+        if st.button("My profile", width="stretch"):
+            st.switch_page("pages/profile.py")
+    elif st.button("Sign in", width="stretch"):
         st.switch_page("pages/sign_in.py")
 with header[3]:
-    if st.button("Create account", type="primary", width="stretch"):
+    if st.session_state.get("user_id"):
+        if st.button("Sign out", width="stretch"):
+            st.session_state.pop("user_id", None)
+            st.rerun()
+    elif st.button("Create account", type="primary", width="stretch"):
         st.switch_page("pages/sign_up.py")
 
 st.divider()
@@ -78,16 +84,12 @@ with flight_tab:
         )
 
     if search_flights:
-        
         if not origin.strip() or not destination.strip():
-        
             st.warning("Enter both your departure city and destination.")
-        
         elif return_date < departure_date:
             st.warning("Your return date cannot be before your departure date.")
-        
         else:
-            st.session_state["flight_search"] = {
+            st.session_state["flight_search_data"] = {
                 "origin": origin.strip(),
                 "destination": destination.strip(),
                 "departure": departure_date,
@@ -95,10 +97,10 @@ with flight_tab:
                 "passengers": passengers,
                 "travel_class": travel_class,
             }
-            st.switch_page("pages/flight _search_page.py")
+            st.switch_page("pages/flight_booking.py")
 
 with hotel_tab:
-    with st.form("hotel_search"):
+    with st.form("hotel_search_form"):
         hotel_destination = st.text_input(
             "Where are you staying?", placeholder="City, region, or hotel"
         )
@@ -142,7 +144,7 @@ with hotel_tab:
                 "guests": guests,
                 "rooms": rooms,
             }
-            st.switch_page("pages/hotels_search_page.py")
+            st.switch_page("pages/hotals_booking.py")
 
 st.divider()
 st.subheader("A better way to get away")
@@ -163,7 +165,7 @@ with benefits[2]:
         st.write("Keep your flight and accommodation details in one convenient place.")
 
 st.divider()
-st.subheader(" ⭐ A little inspiration")
+st.subheader("A little inspiration")
 st.write("Where will AirHost take you next?")
 
 destinations = st.columns(4)

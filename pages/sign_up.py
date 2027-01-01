@@ -25,15 +25,7 @@ with st.form(key="sign_up_form"):
                 st.error("please fill 14 letters")   
         else:
       
-            conn = sqlite3.connect("database/database.db")
-existing_user = conn.execute(
-    "SELECT email FROM users WHERE email = ?",
-    (email,)
-).fetchone()
-
-if existing_user:
-    st.error("This email is already registered. Please use another email.")
-else:
+          conn = sqlite3.connect("database/database.db")
     conn.execute("""
         INSERT INTO users(
             first_name, last_name, ssn, passport_number,

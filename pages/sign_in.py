@@ -14,6 +14,7 @@ with st.form(key="sign_in_form"):
         conn.close()
 
         if user:
+            st.session_state["user_id"] = user[0]
             st.success("Sign In Successful!")
             st.switch_page("pages/home.py")
         else:

@@ -221,7 +221,7 @@ with payment:
         card_number = st.text_input("Card number", max_chars=19)
         card_details = st.columns(2)
         with card_details[0]:
-            cvv = st.text_input("CVV", type="password", max_chars=4)
+            cvv = st.text_input("CVV", type="password", max_chars=3)
         with card_details[1]:
             end_date = st.date_input(
                 "Card expiry",

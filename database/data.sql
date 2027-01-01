@@ -84,6 +84,7 @@ create table flights(
     created_at timestamp default current_timestamp
 );
 
+
 delete from hotels where id = 2;
 
 

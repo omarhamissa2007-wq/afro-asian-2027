@@ -9,7 +9,9 @@ st.set_page_config(page_title="AirHost | Admin", page_icon="⚙️", layout="wid
 ensure_booking_schema()
 
 st.title("لوحة الإدارة")
-hotel_tab, flight_tab = st.tabs(["🏨 الفنادق", "✈️ الرحلات"])
+hotel_tab, flight_tab, report_tab = st.tabs(
+    ["🏨 الفنادق", "✈️ الرحلات", "📊 التقارير"]
+)
 
 with hotel_tab:
     st.subheader("إضافة فندق")
@@ -102,7 +104,6 @@ with hotel_tab:
                 finally:
                     conn.close()
                 st.success("Hotel price updated.")
-
 with flight_tab:
     st.subheader("إضافة رحلة طيران")
     today = date.today()
@@ -245,4 +246,126 @@ with flight_tab:
                     f"{flight_departure} · {time_departure} – {time_arrival}"
                 )
                 flight_columns[4].write(f"${flight_price:.2f}")
+
+with report_tab:
+    st.subheader("تقرير الحجوزات")
+
+    hotel_report_tab, flight_report_tab = st.tabs(
+        ["🏨 حجوزات الفنادق", "✈️ حجوزات الرحلات"]
+    )
+
+    with hotel_report_tab:
+        conn = get_connection()
+        try:
+            hotel_bookings = conn.execute(
+                """
+                SELECT
+                    booking.id,
+                    users.first_name || ' ' || users.last_name,
+                    users.email,
+                    hotels.hotel_name,
+                    hotels.city,
+                    booking.Check_in_Date,
+                    booking.Check_out_Date,
+                    booking.Number_of_Guests,
+                    booking.Number_of_Rooms,
+                    booking.Room_Type,
+                    booking.Status,
+                    (
+                        SELECT payment.amount
+                        FROM payment
+                        WHERE payment.hotel_booking_id = booking.id
+                        ORDER BY payment.id DESC
+                        LIMIT 1
+                    )
+                FROM hotal_booking AS booking
+                LEFT JOIN users ON users.id = booking.user_id
+                LEFT JOIN hotels ON hotels.id = booking.hotel_id
+                ORDER BY booking.id DESC
+                """
+            ).fetchall()
+        finally:
+            conn.close()
+
+        if not hotel_bookings:
+            st.info("لا توجد حجوزات فنادق حتى الآن.")
+        else:
+            st.dataframe(
+                [
+                    {
+                        "رقم الحجز": booking[0],
+                        "اسم العميل": booking[1] or "—",
+                        "البريد الإلكتروني": booking[2] or "—",
+                        "الفندق": booking[3] or "—",
+                        "المدينة": booking[4] or "—",
+                        "تاريخ الوصول": booking[5],
+                        "تاريخ المغادرة": booking[6],
+                        "عدد الضيوف": booking[7],
+                        "عدد الغرف": booking[8],
+                        "نوع الغرفة": booking[9] or "—",
+                        "الحالة": booking[10] or "Pending",
+                        "المبلغ المدفوع": booking[11],
+                    }
+                    for booking in hotel_bookings
+                ],
+                use_container_width=True,
+                hide_index=True,
+            )
+
+    with flight_report_tab:
+        conn = get_connection()
+        try:
+            flight_bookings = conn.execute(
+                """
+                SELECT
+                    booking.id,
+                    users.first_name || ' ' || users.last_name,
+                    users.email,
+                    booking.daparture_city,
+                    booking.arrival_city,
+                    booking.departure_date,
+                    booking.return_date,
+                    booking.number_of_passengers,
+                    booking.time_of_travel,
+                    booking.travel_class,
+                    booking.status,
+                    (
+                        SELECT payment.amount
+                        FROM payment
+                        WHERE payment.flight_booking_id = booking.id
+                        ORDER BY payment.id DESC
+                        LIMIT 1
+                    )
+                FROM flight_booking AS booking
+                LEFT JOIN users ON users.id = booking.user_id
+                ORDER BY booking.id DESC
+                """
+            ).fetchall()
+        finally:
+            conn.close()
+
+        if not flight_bookings:
+            st.info("لا توجد حجوزات رحلات حتى الآن.")
+        else:
+            st.dataframe(
+                [
+                    {
+                        "رقم الحجز": booking[0],
+                        "اسم العميل": booking[1] or "—",
+                        "البريد الإلكتروني": booking[2] or "—",
+                        "مدينة المغادرة": booking[3],
+                        "مدينة الوصول": booking[4],
+                        "تاريخ المغادرة": booking[5],
+                        "تاريخ العودة": booking[6],
+                        "عدد المسافرين": booking[7],
+                        "مدة الرحلة": booking[8],
+                        "درجة السفر": booking[9] or "—",
+                        "الحالة": booking[10] or "Pending",
+                        "المبلغ المدفوع": booking[11],
+                    }
+                    for booking in flight_bookings
+                ],
+                use_container_width=True,
+                hide_index=True,
+            )
         
